@@ -25,7 +25,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-4">
               <Button size="lg" asChild className="bg-primary hover:bg-primary/90 text-white px-8">
-                <Link href="/dashboard">Ir al Dashboard <ArrowRight className="ml-2 h-5 w-5" /></Link>
+                <Link href="/dashboard">Ir al Panel <ArrowRight className="ml-2 h-5 w-5" /></Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
                 <Link href="/community">Explorar Comunidad</Link>
@@ -35,7 +35,7 @@ export default function Home() {
           <div className="relative h-[400px] lg:h-[500px] rounded-3xl overflow-hidden shadow-2xl">
             <Image 
               src="https://picsum.photos/seed/hidalgo-farm/800/600" 
-              alt="Hidalgo Field" 
+              alt="Campo de Hidalgo" 
               fill 
               className="object-cover"
               data-ai-hint="farm field"

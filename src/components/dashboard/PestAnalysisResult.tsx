@@ -1,17 +1,16 @@
-
 "use client";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { AlertTriangle, ShieldCheck, Bug, Pill } from "lucide-react";
+import { ShieldCheck, Bug, Pill } from "lucide-react";
 import type { PredictivePestAnalysisOutput } from "@/ai/flows/predictive-pest-analysis";
 
 export function PestAnalysisResult({ data }: { data: PredictivePestAnalysisOutput }) {
   const riskColor = {
-    low: "bg-green-100 text-green-800",
-    medium: "bg-yellow-100 text-yellow-800",
-    high: "bg-orange-100 text-orange-800",
-    very_high: "bg-red-100 text-red-800",
+    bajo: "bg-green-100 text-green-800",
+    medio: "bg-yellow-100 text-yellow-800",
+    alto: "bg-orange-100 text-orange-800",
+    muy_alto: "bg-red-100 text-red-800",
   }[data.pestSuitability.overallRisk];
 
   return (

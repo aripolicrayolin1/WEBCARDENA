@@ -1,43 +1,43 @@
 'use server';
 /**
- * @fileOverview A predictive pest analysis AI agent.
+ * @fileOverview Un agente de IA para el análisis predictivo de plagas.
  *
- * - analyzePestRisk - A function that handles the predictive pest analysis process.
- * - PredictivePestAnalysisInput - The input type for the analyzePestRisk function.
- * - PredictivePestAnalysisOutput - The return type for the analyzePestRisk function.
+ * - analyzePestRisk - Función que maneja el proceso de análisis predictivo.
+ * - PredictivePestAnalysisInput - Tipo de entrada para la función.
+ * - PredictivePestAnalysisOutput - Tipo de salida para la función.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const PredictivePestAnalysisInputSchema = z.object({
-  humidity: z.number().describe('Current humidity level in percentage (0-100).'),
-  temperature: z.number().describe('Current temperature in Celsius.'),
-  dewPoint: z.number().describe('Current dew point in Celsius.'),
-  evapotranspiration: z.number().describe('Current evapotranspiration rate in mm/day.'),
+  humidity: z.number().describe('Nivel de humedad actual en porcentaje (0-100).'),
+  temperature: z.number().describe('Temperatura actual en grados Celsius.'),
+  dewPoint: z.number().describe('Punto de rocío actual en grados Celsius.'),
+  evapotranspiration: z.number().describe('Tasa de evapotranspiración actual en mm/día.'),
 });
 export type PredictivePestAnalysisInput = z.infer<typeof PredictivePestAnalysisInputSchema>;
 
 const PestTypeSchema = z.object({
-  name: z.string().describe('The common name of the potential pest (e.g., "Aphids", "Spider Mites").'),
-  riskLevel: z.enum(['low', 'medium', 'high']).describe('The risk level for this specific pest.'),
-  description: z.string().describe('A brief description of the pest and why it might appear under current conditions.'),
+  name: z.string().describe('Nombre común de la plaga potencial (ej. "Pulgones", "Araña Roja").'),
+  riskLevel: z.enum(['bajo', 'medio', 'alto']).describe('El nivel de riesgo para esta plaga específica.'),
+  description: z.string().describe('Una breve descripción de la plaga y por qué podría aparecer bajo las condiciones actuales.'),
 });
 
 const RecommendationSchema = z.object({
-  type: z.enum(['insecticide', 'land_treatment', 'preventative']).describe('The type of recommendation (insecticide, land_treatment, or preventative).'),
-  details: z.string().describe('Detailed technical recommendation (e.g., specific insecticide name, application method, land treatment technique).'),
-  rationale: z.string().describe('The reason for this recommendation based on sensor data and potential pests.'),
+  type: z.enum(['insecticida', 'tratamiento_suelo', 'preventivo']).describe('El tipo de recomendación (insecticida, tratamiento_suelo o preventivo).'),
+  details: z.string().describe('Recomendación técnica detallada (ej. nombre específico del insecticida, método de aplicación, técnica de tratamiento del suelo).'),
+  rationale: z.string().describe('La razón de esta recomendación basada en los datos de los sensores y las plagas potenciales.'),
 });
 
 const PredictivePestAnalysisOutputSchema = z.object({
   pestSuitability: z.object({
-    isSuitable: z.boolean().describe('True if the environment is currently suitable for pest development, false otherwise.'),
-    overallRisk: z.enum(['low', 'medium', 'high', 'very_high']).describe('Overall risk assessment of pest infestation based on current conditions.'),
-    summary: z.string().describe('A summary explaining the current pest suitability.'),
+    isSuitable: z.boolean().describe('Verdadero si el entorno es actualmente adecuado para el desarrollo de plagas, falso de lo contrario.'),
+    overallRisk: z.enum(['bajo', 'medio', 'alto', 'muy_alto']).describe('Evaluación de riesgo general de infestación de plagas según las condiciones actuales.'),
+    summary: z.string().describe('Un resumen que explica la idoneidad actual para las plagas.'),
   }),
-  potentialPests: z.array(PestTypeSchema).describe('An array of potential pest types that could appear under the current conditions.'),
-  recommendations: z.array(RecommendationSchema).describe('Technical recommendations for insecticides and land treatments.'),
+  potentialPests: z.array(PestTypeSchema).describe('Un conjunto de posibles tipos de plagas que podrían aparecer bajo las condiciones actuales.'),
+  recommendations: z.array(RecommendationSchema).describe('Recomendaciones técnicas para insecticidas y tratamientos de tierras.'),
 });
 export type PredictivePestAnalysisOutput = z.infer<typeof PredictivePestAnalysisOutputSchema>;
 
@@ -49,22 +49,22 @@ const predictivePestAnalysisPrompt = ai.definePrompt({
   name: 'predictivePestAnalysisPrompt',
   input: { schema: PredictivePestAnalysisInputSchema },
   output: { schema: PredictivePestAnalysisOutputSchema },
-  prompt: `You are an expert agricultural AI assistant specialized in pest prediction and crop protection. Your task is to analyze sensor data and provide detailed insights and recommendations to farmers.
+  prompt: `Eres un experto asistente agrícola de IA especializado en predicción de plagas y protección de cultivos. Tu tarea es analizar datos de sensores y proporcionar información detallada y recomendaciones a los agricultores.
 
-Analyze the following sensor data to determine pest suitability, identify potential pest types, and provide technical recommendations for insecticides and land treatment.
+Analiza los siguientes datos de sensores para determinar la idoneidad de las plagas, identificar tipos de plagas potenciales y proporcionar recomendaciones técnicas para insecticidas y tratamiento de tierras.
 
-Sensor Data:
-- Humidity: {{{humidity}}}%
-- Temperature: {{{temperature}}}°C
-- Dew Point: {{{dewPoint}}}°C
-- Evapotranspiration: {{{evapotranspiration}}} mm/day
+Datos de los Sensores:
+- Humedad: {{{humidity}}}%
+- Temperatura: {{{temperature}}}°C
+- Punto de Rocío: {{{dewPoint}}}°C
+- Evapotranspiración: {{{evapotranspiration}}} mm/día
 
-Based on this data, provide the following:
-1.  **Pest Suitability**: Determine if the environment is currently suitable for pest development. Provide an overall risk level (low, medium, high, very_high) and a summary.
-2.  **Potential Pests**: Identify specific types of pests that are likely to thrive or appear under these conditions. For each pest, provide its common name, a risk level (low, medium, high), and a brief description.
-3.  **Recommendations**: Offer concrete, technical recommendations including specific insecticides (if applicable) and land treatment methods. For each recommendation, state its type (insecticide, land_treatment, preventative), detailed instructions, and its rationale.
+Basándote en estos datos, proporciona lo siguiente:
+1.  **Idoneidad de Plagas**: Determina si el entorno es actualmente adecuado para el desarrollo de plagas. Proporciona un nivel de riesgo general (bajo, medio, alto, muy_alto) y un resumen explicativo.
+2.  **Plagas Potenciales**: Identifica tipos específicos de plagas que probablemente prosperen o aparezcan en estas condiciones. Para cada plaga, indica su nombre común, un nivel de riesgo (bajo, medio, alto) y una breve descripción.
+3.  **Recomendaciones**: Ofrece recomendaciones técnicas concretas que incluyan insecticidas específicos (si corresponde) y métodos de tratamiento de tierras. Para cada recomendación, indica su tipo (insecticida, tratamiento_suelo, preventivo), instrucciones detalladas y su justificación técnica.
 
-Consider common agricultural pests in Hidalgo, Mexico, for your analysis and recommendations.`,
+Considera las plagas agrícolas comunes en el estado de Hidalgo, México, para tu análisis y recomendaciones. Responde siempre en español.`,
 });
 
 const predictivePestAnalysisFlow = ai.defineFlow(
