@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Droplets, Thermometer, CloudRain, Wind, AlertCircle } from "lucide-react";
+import { Droplets, Thermometer, CloudRain, Wind, AlertCircle, Gauge, Activity, Clock } from "lucide-react";
 import { useDatabase } from "@/firebase";
 import { ref, onValue } from "firebase/database";
 
@@ -10,16 +10,20 @@ export function SensorGrid() {
   const database = useDatabase();
   const [sensorData, setSensorData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [lastUpdate, setLastUpdate] = useState<string>("");
 
   useEffect(() => {
     if (!database) return;
 
-    // Referencia al nodo '/sensores' que vimos en tu captura
+    // Referencia al nodo '/sensores' en Realtime Database
     const sensorsRef = ref(database, "sensores");
 
     const unsubscribe = onValue(sensorsRef, (snapshot) => {
       const data = snapshot.val();
-      setSensorData(data);
+      if (data) {
+        setSensorData(data);
+        setLastUpdate(new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      }
       setLoading(false);
     }, (error) => {
       console.error("Error leyendo Realtime Database:", error);
@@ -39,23 +43,22 @@ export function SensorGrid() {
     );
   }
 
-  // Si no hay datos, mostramos un aviso
   if (!sensorData) {
     return (
       <Card className="border-dashed border-2">
-        <CardContent className="flex items-center justify-center p-6 text-muted-foreground">
-          <AlertCircle className="mr-2 h-4 w-4" />
-          No se encontraron datos en el nodo /sensores
+        <CardContent className="flex flex-col items-center justify-center p-12 text-muted-foreground">
+          <AlertCircle className="mb-2 h-8 w-8 text-primary/40" />
+          <p className="font-medium text-center">Esperando datos de los sensores...</p>
+          <p className="text-xs mt-1">Asegúrate de que tu dispositivo esté enviando datos al nodo /sensores</p>
         </CardContent>
       </Card>
     );
   }
 
-  // Mapeamos los datos de RTDB a nuestra interfaz
-  // Asumiendo que las llaves coinciden con lo que envía tu otra app
+  // Mapeo exhaustivo de posibles campos enviados por los sensores
   const sensors = [
     {
-      title: "Humedad",
+      title: "Humedad Aire",
       value: `${sensorData.humedad || sensorData.humidity || "--"}%`,
       status: (sensorData.humedad || 0) > 80 ? "Alta" : "Normal",
       icon: Droplets,
@@ -65,49 +68,72 @@ export function SensorGrid() {
     {
       title: "Temperatura",
       value: `${sensorData.temperatura || sensorData.temperature || "--"}°C`,
-      status: (sensorData.temperatura || 0) > 30 ? "Alta" : "Óptimo",
+      status: (sensorData.temperatura || 0) > 32 ? "Elevada" : "Óptima",
       icon: Thermometer,
       color: "text-orange-500",
       bg: "bg-orange-50",
     },
     {
+      title: "Humedad Suelo",
+      value: `${sensorData.humedad_suelo || sensorData.soil_moisture || "--"}%`,
+      status: (sensorData.humedad_suelo || 0) < 30 ? "Seco" : "Húmedo",
+      icon: Activity,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50",
+    },
+    {
+      title: "Presión",
+      value: `${sensorData.presion || sensorData.pressure || "--"} hPa`,
+      status: "Estable",
+      icon: Gauge,
+      color: "text-slate-500",
+      bg: "bg-slate-50",
+    },
+    {
       title: "Punto de Rocío",
       value: `${sensorData.punto_rocio || sensorData.dewPoint || "--"}°C`,
-      status: "Estable",
+      status: "Calculado",
       icon: CloudRain,
       color: "text-purple-500",
       bg: "bg-purple-50",
     },
     {
       title: "Evapotranspiración",
-      value: `${sensorData.evapotranspiracion || sensorData.evapotranspiration || "--"} mm/día`,
-      status: "Calculado",
+      value: `${sensorData.evapotranspiracion || sensorData.evapotranspiration || "--"} mm`,
+      status: "Diario",
       icon: Wind,
-      color: "text-green-500",
+      color: "text-green-600",
       bg: "bg-green-50",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {sensors.map((sensor) => (
-        <Card key={sensor.title} className="overflow-hidden border-none shadow-sm bg-white hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {sensor.title}
-            </CardTitle>
-            <div className={`p-2 rounded-full ${sensor.bg}`}>
-              <sensor.icon className={`h-4 w-4 ${sensor.color}`} />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-headline">{sensor.value}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Estado: <span className="font-medium text-primary">{sensor.status}</span>
-            </p>
-          </CardContent>
-        </Card>
-      ))}
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white/50 w-fit px-3 py-1 rounded-full border shadow-sm">
+        <Clock className="h-3 w-3" />
+        Última actualización: <span className="font-bold text-primary">{lastUpdate || "Recibiendo..."}</span>
+      </div>
+      
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        {sensors.map((sensor) => (
+          <Card key={sensor.title} className="overflow-hidden border-none shadow-sm bg-white hover:shadow-md transition-all group">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+              <CardTitle className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground group-hover:text-primary transition-colors">
+                {sensor.title}
+              </CardTitle>
+              <div className={`p-2 rounded-full ${sensor.bg} transition-transform group-hover:scale-110`}>
+                <sensor.icon className={`h-4 w-4 ${sensor.color}`} />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold font-headline">{sensor.value}</div>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Estado: <span className="font-bold text-primary">{sensor.status}</span>
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
