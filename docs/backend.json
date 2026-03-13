@@ -1,0 +1,464 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents additional application-specific data for a user, linked to the external authentication system (Firebase Auth).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity. This ID typically corresponds to the user's UID from Firebase Authentication."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's preferred display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, often provided by the authentication system.",
+          "format": "email"
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "An optional contact phone number for the user."
+        },
+        "location": {
+          "type": "string",
+          "description": "General geographic location of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "email",
+        "createdAt"
+      ]
+    },
+    "Farm": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Farm",
+      "type": "object",
+      "description": "Represents a specific agricultural parcel or land owned and managed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Farm entity."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this farm. (Relationship: UserProfile 1:N Farm)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name given to this farm or parcel."
+        },
+        "location": {
+          "type": "string",
+          "description": "Geographic location details of the farm (e.g., address, coordinates)."
+        },
+        "sizeHectares": {
+          "type": "number",
+          "description": "The size of the farm in hectares."
+        },
+        "cropType": {
+          "type": "string",
+          "description": "The primary type of crop or produce cultivated on this farm."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the farm, including any specific features or characteristics."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the farm record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the farm record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "location",
+        "sizeHectares",
+        "createdAt"
+      ]
+    },
+    "SensorReading": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SensorReading",
+      "type": "object",
+      "description": "Captures a single set of environmental sensor data readings for a specific farm at a given time.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SensorReading entity."
+        },
+        "farmId": {
+          "type": "string",
+          "description": "Reference to the Farm where these sensor readings were taken. (Relationship: Farm 1:N SensorReading)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time when the sensor readings were recorded.",
+          "format": "date-time"
+        },
+        "humidity": {
+          "type": "number",
+          "description": "The measured humidity percentage (0-100%)."
+        },
+        "temperatureCelsius": {
+          "type": "number",
+          "description": "The measured temperature in degrees Celsius."
+        },
+        "dewPointCelsius": {
+          "type": "number",
+          "description": "The calculated dew point temperature in degrees Celsius."
+        },
+        "evapotranspirationMillimeters": {
+          "type": "number",
+          "description": "The calculated evapotranspiration rate in millimeters."
+        },
+        "aiAnalysisSummary": {
+          "type": "string",
+          "description": "A summary of the AI's predictive analysis based on these sensor readings, regarding pest risk and recommendations."
+        },
+        "pestRiskDetected": {
+          "type": "boolean",
+          "description": "Indicates if the AI analysis determined a risk for pests."
+        },
+        "identifiedPests": {
+          "type": "array",
+          "description": "An array of potential pest types identified by the AI.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "An array of technical recommendations (insecticides, soil treatments) provided by the AI.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "farmId",
+        "timestamp",
+        "humidity",
+        "temperatureCelsius",
+        "dewPointCelsius",
+        "evapotranspirationMillimeters"
+      ]
+    },
+    "MarketplaceProduct": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MarketplaceProduct",
+      "type": "object",
+      "description": "Represents an item or service listed for sale or exchange by an farmer in the community marketplace.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MarketplaceProduct entity."
+        },
+        "sellerId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who is selling this product. (Relationship: UserProfile 1:N MarketplaceProduct)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or name of the product being offered."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the product, its condition, and specifications."
+        },
+        "price": {
+          "type": "string",
+          "description": "The price of the product, or terms for negotiation/exchange (e.g., '100 MXN', 'Negotiable', 'Trade only')."
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the product (e.g., 'Seeds', 'Fertilizer', 'Tools', 'Produce')."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional URL to an image of the product.",
+          "format": "uri"
+        },
+        "contactInfo": {
+          "type": "string",
+          "description": "Contact information for the seller specific to this listing."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the product listing was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the product listing was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sellerId",
+        "title",
+        "description",
+        "price",
+        "category",
+        "contactInfo",
+        "createdAt"
+      ]
+    },
+    "JobPosting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobPosting",
+      "type": "object",
+      "description": "Represents a job opportunity posted by a farmer looking for assistance in specific agricultural fields.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobPosting entity."
+        },
+        "posterId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who posted this job. (Relationship: UserProfile 1:N JobPosting)"
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the job posting (e.g., 'Harvest Helper', 'Irrigation Assistant')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the job responsibilities and tasks."
+        },
+        "location": {
+          "type": "string",
+          "description": "The specific location of the farm or field where the work will take place."
+        },
+        "requiredSkills": {
+          "type": "array",
+          "description": "An array of skills or qualifications required for the job.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compensation": {
+          "type": "string",
+          "description": "Details about the compensation for the job (e.g., 'Daily wage', 'Per harvest', 'Negotiable')."
+        },
+        "applicationDeadline": {
+          "type": "string",
+          "description": "The deadline for submitting job applications.",
+          "format": "date"
+        },
+        "contactInfo": {
+          "type": "string",
+          "description": "Contact information for the job poster."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the job posting was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the job posting was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "posterId",
+        "title",
+        "description",
+        "location",
+        "compensation",
+        "createdAt"
+      ]
+    },
+    "JobApplication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JobApplication",
+      "type": "object",
+      "description": "Represents an application submitted by a user for a specific job posting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the JobApplication entity."
+        },
+        "jobPostingId": {
+          "type": "string",
+          "description": "Reference to the JobPosting that this application is for. (Relationship: JobPosting 1:N JobApplication)"
+        },
+        "applicantId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who submitted this application. (Relationship: UserProfile 1:N JobApplication)"
+        },
+        "message": {
+          "type": "string",
+          "description": "A cover letter or message from the applicant."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the application (e.g., 'Pending', 'Reviewed', 'Accepted', 'Rejected')."
+        },
+        "applicationDate": {
+          "type": "string",
+          "description": "The date and time when the application was submitted.",
+          "format": "date-time"
+        },
+        "resumeUrl": {
+          "type": "string",
+          "description": "Optional URL to the applicant's resume or CV.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "jobPostingId",
+        "applicantId",
+        "message",
+        "status",
+        "applicationDate"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/user_profiles/{userId}",
+        "definition": {
+          "entityName": "user_profile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user-specific profile information. Access is restricted to the owner of the profile (matching `request.auth.uid`). The `id` field within the document must match the `userId` path parameter.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/user_profiles/{userId}/farms/{farmId}",
+        "definition": {
+          "entityName": "farm",
+          "schema": {
+            "$ref": "#/backend/entities/Farm"
+          },
+          "description": "Stores details for agricultural parcels or land owned by a specific user. Access is restricted to the `userId` in the path, which also matches the `ownerId` field within the document. This collection adheres to hierarchical path ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this farm, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "farmId",
+              "description": "The unique identifier for the specific farm."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/user_profiles/{userId}/farms/{farmId}/sensor_readings/{sensorReadingId}",
+        "definition": {
+          "entityName": "sensor_reading",
+          "schema": {
+            "$ref": "#/backend/entities/SensorReading"
+          },
+          "description": "Records environmental sensor data readings for a specific farm. Access is restricted to the `userId` in the path. To ensure Authorization Independence, each document includes a denormalized `farmOwnerId` field, which must match the `userId` path parameter and `request.auth.uid`.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns the parent farm, corresponding to their Firebase Authentication UID."
+            },
+            {
+              "name": "farmId",
+              "description": "The unique identifier for the parent farm."
+            },
+            {
+              "name": "sensorReadingId",
+              "description": "The unique identifier for the specific sensor reading."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/marketplace_products/{productId}",
+        "definition": {
+          "entityName": "marketplace_product",
+          "schema": {
+            "$ref": "#/backend/entities/MarketplaceProduct"
+          },
+          "description": "Contains listings for agricultural products and services in the community marketplace. All authenticated users can read; only the `sellerId` (matching `request.auth.uid`) can write/update their own product listings. Includes `sellerId` for authorization independence.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier for the marketplace product listing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/job_postings/{jobPostingId}",
+        "definition": {
+          "entityName": "job_posting",
+          "schema": {
+            "$ref": "#/backend/entities/JobPosting"
+          },
+          "description": "Lists job opportunities posted by farmers looking for assistance. All authenticated users can read; only the `posterId` (matching `request.auth.uid`) can write/update their own job postings. Includes `posterId` for authorization independence.",
+          "params": [
+            {
+              "name": "jobPostingId",
+              "description": "The unique identifier for the job posting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/job_applications/{applicationId}",
+        "definition": {
+          "entityName": "job_application",
+          "schema": {
+            "$ref": "#/backend/entities/JobApplication"
+          },
+          "description": "Stores applications submitted by users for specific job postings. To ensure Authorization Independence, each document includes both the `applicantId` and the denormalized `jobPosterId` (from the associated JobPosting). Access is restricted to either the `applicantId` or the `jobPosterId`, both of which must match `request.auth.uid`.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "The unique identifier for the job application."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure for 'AgroTech Hidalgo' is designed with a strong emphasis on Authorization Independence, Structural Segregation, and consistent Access Modeling, prioritizing robust and debuggable security rules. \n\n**Authorization Independence via Denormalization:**\nThis principle is critical to avoid `get()` calls in security rules, which complicate atomic operations and debugging. For entities like `SensorReading` and `JobApplication`, whose access depends on attributes of their logical parents, key authorization fields have been denormalized:\n*   **SensorReadings:** Each `SensorReading` document includes a `farmOwnerId` field, copied from its parent `Farm`'s `ownerId`. This allows rules to check `request.auth.uid == resource.data.farmOwnerId` directly on the `SensorReading` document, without needing to retrieve the parent `Farm` document.\n*   **JobApplications:** Each `JobApplication` document includes a `jobPosterId` field, copied from its associated `JobPosting`'s `posterId`. This enables rules to authorize both the `applicantId` and the `jobPosterId` directly from the `JobApplication` document (`request.auth.uid == resource.data.applicantId || request.auth.uid == resource.data.jobPosterId`).\n\n**Structural Segregation (Homogeneous Security Posture):**\n\n*   **Private User Data (`/user_profiles/{userId}`, `/user_profiles/{userId}/farms`, `/user_profiles/{userId}/farms/{farmId}/sensor_readings`):** User profiles, their owned farms, and sensor readings associated with those farms are organized hierarchically under the user's UID. This ensures that all documents within these user-specific subcollections share the same ownership-based security requirements: only the owner (`request.auth.uid` matching the path wildcard or an `ownerId` field) can access them. This makes rules explicit and simple.\n*   **Public/Community Data (`/marketplace_products`, `/job_postings`):** These collections are designed for broad access. All authenticated users can read documents in these collections, while only the original `sellerId` or `posterId` can modify their respective documents. This homogeneous security posture simplifies `list` operations, as clients can query the entire collection, and the rules will uniformly apply read access.\n*   **Shared Private Data (`/job_applications`):** This collection is designed for two-party private access (applicant and job poster). While it's a top-level collection, the denormalized `applicantId` and `jobPosterId` allow for direct rule evaluation. For `list` operations, the structure supports Query-Aware Permissions (QAPs) because rules can enforce that `list` queries must include filters like `applicantId == request.auth.uid` or `jobPosterId == request.auth.uid`. The rules don't filter the data, but rather validate the legitimacy of the incoming query based on the user's identity and the requested filters. This prevents unauthorized broad data access while allowing specific, authorized queries.\n\n**Access Modeling:**\n\n*   **Path-Based Ownership:** Used for `UserProfile` and `Farm` data (`/user_profiles/{userId}`, `/user_profiles/{userId}/farms`). This is the most secure and simplest model for 1:N user-owned relationships.\n*   **Denormalized Ownership:** Applied for `SensorReading` (`farmOwnerId`) and `JobApplication` (`applicantId`, `jobPosterId`) to achieve Authorization Independence.\n*   **Global Collections with Document-Level Ownership:** `MarketplaceProduct` and `JobPosting` are top-level collections, where `sellerId` and `posterId` fields within each document dictate write permissions, while read access is public for all authenticated users. This is suitable for community-wide discoverability.\n\nThis structure prioritizes security and maintainability, ensuring that security rules are straightforward and efficient, and that common access patterns (like listing owned items or public items) are well-supported without complex rule logic."
+  }
+}

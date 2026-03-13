@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * AgroTech Hidalgo Security Rules
+     *
+     * Core Philosophy: This ruleset enforces a multi-tiered security model focusing on user privacy for agricultural data
+     * and open collaboration for the community marketplace and job boards.
+     *
+     * Data Structure: 
+     * - Private data (Profiles, Farms, Sensors) is strictly nested under /user_profiles/{userId}.
+     * - Community data (Marketplace, Jobs) are top-level collections for global discoverability.
+     * - Interaction data (Job Applications) are top-level but restricted to the two involved parties.
+     *
+     * Key Security Decisions:
+     * - Denormalization for Authorization: To avoid expensive get() calls, critical IDs (like farmOwnerId and jobPosterId) 
+     *   are denormalized into child documents.
+     * - Structural Segregation: Private agricultural telemetry is separated from public marketplace listings.
+     * - Prototyping Mode: Schema types are not enforced to allow rapid development, but relational integrity 
+     *   (ownerId/userId matching) is strictly validated to prevent data hijacking.
+     */
+
+    // --- Helper Functions ---
+
+    /**
+     * @description Checks if the request is from an authenticated user.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the authenticated user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is the owner of an existing document.
+     * @param ownerField The field in the document containing the owner's UID.
+     */
+    function isExistingOwner(ownerField) {
+      return resource != null && isOwner(ownerField);
+    }
+
+    /**
+     * @description Returns the incoming data for the current request.
+     */
+    function incomingData() {
+      return request.resource.data;
+    }
+
+    /**
+     * @description Returns the existing data for the document being accessed.
+     */
+    function existingData() {
+      return resource.data;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for user profiles. Users can only manage their own profile.
+     * @path /user_profiles/{userId}
+     * @allow (create) if authenticated UID matches the document ID and data.id.
+     * @deny (get) if trying to read another user's profile.
+     * @principle Enforces path-based ownership and relational integrity between path and data.
+     */
+    match /user_profiles/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && incomingData().id == userId;
+      allow update: if isExistingOwner(existingData().id) && incomingData().id == userId;
+      allow delete: if isExistingOwner(existingData().id);
+
+      /**
+       * @description Rules for farms owned by a user.
+       * @path /user_profiles/{userId}/farms/{farmId}
+       * @allow (list) if the user is the owner of the parent path.
+       * @deny (update) if attempting to change the ownerId field.
+       * @principle Hierarchical ownership ensures data is isolated to the specific user.
+       */
+      match /farms/{farmId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && incomingData().ownerId == userId;
+        allow update: if isExistingOwner(existingData().ownerId) && incomingData().ownerId == userId;
+        allow delete: if isExistingOwner(existingData().ownerId);
+
+        /**
+         * @description Rules for sensor readings. Access is restricted to the farm owner.
+         * @path /user_profiles/{userId}/farms/{farmId}/sensor_readings/{sensorReadingId}
+         * @allow (create) if authenticated UID matches the path userId.
+         * @deny (list) if an unauthenticated user tries to browse readings.
+         * @principle Uses hierarchical path authorization to protect sensitive environmental data.
+         */
+        match /sensor_readings/{sensorReadingId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId);
+          allow update: if isExistingOwner(userId); // Validated against path parameter
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    /**
+     * @description Community marketplace products. Publicly readable, owner-only writes.
+     * @path /marketplace_products/{productId}
+     * @allow (list) if user is signed in.
+     * @deny (delete) if the user is not the seller identified in the document.
+     * @principle Public read with document-level ownership validation for modifications.
+     */
+    match /marketplace_products/{productId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && incomingData().sellerId == request.auth.uid;
+      allow update: if isExistingOwner(existingData().sellerId) && incomingData().sellerId == existingData().sellerId;
+      allow delete: if isExistingOwner(existingData().sellerId);
+    }
+
+    /**
+     * @description Job postings for agricultural work. Publicly readable, owner-only writes.
+     * @path /job_postings/{jobPostingId}
+     * @allow (get) for any signed-in user looking for work.
+     * @deny (create) if the posterId in the data does not match the requester's UID.
+     * @principle Facilitates community discoverability while protecting listing integrity.
+     */
+    match /job_postings/{jobPostingId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && incomingData().posterId == request.auth.uid;
+      allow update: if isExistingOwner(existingData().posterId) && incomingData().posterId == existingData().posterId;
+      allow delete: if isExistingOwner(existingData().posterId);
+    }
+
+    /**
+     * @description Job applications. Shared access between the applicant and the job poster.
+     * @path /job_applications/{applicationId}
+     * @allow (get) if the requester is the applicant OR the job poster.
+     * @deny (list) if the query does not filter by applicantId or jobPosterId.
+     * @principle Uses denormalized IDs (applicantId, jobPosterId) for efficient multi-party authorization.
+     */
+    match /job_applications/{applicationId} {
+      allow get, list: if isSignedIn() && (isOwner(existingData().applicantId) || isOwner(existingData().jobPosterId));
+      allow create: if isSignedIn() && incomingData().applicantId == request.auth.uid;
+      allow update: if resource != null && (isOwner(existingData().applicantId) || isOwner(existingData().jobPosterId));
+      allow delete: if isExistingOwner(existingData().applicantId);
+    }
+  }
+}
