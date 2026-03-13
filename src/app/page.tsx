@@ -1,7 +1,6 @@
-
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
-import { Leaf, Shield, Users, BarChart3, ArrowRight, Store } from "lucide-react";
+import { Leaf, Shield, Users, ChartColumn, ArrowRight, Store } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -55,7 +54,7 @@ export default function Home() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <FeatureCard 
-              icon={<BarChart3 className="h-8 w-8 text-primary" />}
+              icon={<ChartColumn className="h-8 w-8 text-primary" />}
               title="Sensores en Tiempo Real"
               description="Monitoreo constante de humedad, temperatura y evapotranspiración."
             />

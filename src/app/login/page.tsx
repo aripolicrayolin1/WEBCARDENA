@@ -1,14 +1,26 @@
-
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Leaf, Facebook } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/firebase";
+import { initiateFacebookSignIn, initiateGoogleSignIn, initiateEmailSignIn } from "@/firebase/non-blocking-login";
 
 export default function Login() {
+  const auth = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleEmailLogin = () => {
+    if (email && password) {
+      initiateEmailSignIn(auth, email, password);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-primary/5 p-4">
       <Card className="w-full max-w-md shadow-2xl border-none">
@@ -25,7 +37,11 @@ export default function Login() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-2"
+              onClick={() => initiateGoogleSignIn(auth)}
+            >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -46,7 +62,11 @@ export default function Login() {
               </svg>
               Google
             </Button>
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-2"
+              onClick={() => initiateFacebookSignIn(auth)}
+            >
               <Facebook className="h-4 w-4 text-[#1877F2]" fill="#1877F2" />
               Facebook
             </Button>
@@ -63,7 +83,13 @@ export default function Login() {
 
           <div className="space-y-2">
             <Label htmlFor="email">Correo Electrónico</Label>
-            <Input id="email" type="email" placeholder="nombre@ejemplo.com" />
+            <Input 
+              id="email" 
+              type="email" 
+              placeholder="nombre@ejemplo.com" 
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -72,9 +98,19 @@ export default function Login() {
                 ¿Olvidó su contraseña?
               </Link>
             </div>
-            <Input id="password" type="password" />
+            <Input 
+              id="password" 
+              type="password" 
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
-          <Button className="w-full bg-primary hover:bg-primary/90">Iniciar Sesión</Button>
+          <Button 
+            className="w-full bg-primary hover:bg-primary/90"
+            onClick={handleEmailLogin}
+          >
+            Iniciar Sesión
+          </Button>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4">
           <div className="text-sm text-center text-muted-foreground">
