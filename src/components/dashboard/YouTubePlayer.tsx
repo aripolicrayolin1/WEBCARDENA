@@ -36,13 +36,15 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
         if (response.ok && data.items && data.items.length > 0) {
           setVideoId(data.items[0].id.videoId);
         } else if (!response.ok) {
-          // Manejo detallado de errores de la API (Cuota, Key inválida, etc)
-          setError(data.error?.message || "Error en la API de YouTube");
+          // Captura el mensaje real de error de Google (ej: "Quota exceeded")
+          const msg = data.error?.message || `Error ${response.status}`;
+          setError(msg);
+          console.error("YouTube API Error Details:", data.error);
         } else {
-          setError("No se encontró un tutorial exacto.");
+          setError("No se encontró un video exacto para este remedio.");
         }
       } catch (err) {
-        setError("Error de conexión al buscar el video.");
+        setError("Error de red al conectar con YouTube.");
       } finally {
         setLoading(false);
       }
@@ -55,7 +57,7 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
     return (
       <div className="aspect-video w-full bg-slate-900 rounded-xl flex flex-col items-center justify-center border border-slate-800 shadow-inner">
         <Loader2 className="h-10 w-10 animate-spin text-red-600 mb-3" />
-        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Cargando Video Tutorial...</p>
+        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Buscando Tutorial...</p>
       </div>
     );
   }
@@ -65,11 +67,23 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
       <div className="aspect-video w-full bg-slate-950 rounded-xl border border-red-900/30 flex flex-col items-center justify-center p-6 text-center shadow-2xl">
         <AlertCircle className="h-12 w-12 text-red-600/50 mb-3" />
         <h4 className="text-white font-bold text-sm mb-1">Video no disponible</h4>
-        <p className="text-[10px] text-slate-500 max-w-[250px] leading-relaxed">
-          {error || "No se pudo incrustar el video directamente."}
+        <p className="text-[10px] text-slate-500 max-w-[280px] leading-relaxed mb-4">
+          {error?.includes("quota") 
+            ? "Se agotó el límite de búsquedas gratuitas de hoy (YouTube API Quota)." 
+            : error || "No se pudo cargar el video."}
         </p>
-        <div className="mt-4 flex items-center gap-2 text-[10px] text-red-500 font-bold uppercase">
-          <Youtube className="h-3 w-3" /> Revisa tu cuota o API Key
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-2 text-[10px] text-red-500 font-bold uppercase">
+            <Youtube className="h-3 w-3" /> Revisa tu Google Cloud Console
+          </div>
+          <a 
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[10px] bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-full font-bold transition-colors"
+          >
+            Abrir búsqueda en YouTube
+          </a>
         </div>
       </div>
     );
@@ -91,13 +105,12 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
       </div>
       
       <div className="flex items-center justify-between px-2">
-        <div className="flex items-center gap-2">
-          <div className="h-2 w-2 bg-red-600 rounded-full animate-pulse" />
-          <span className="text-[10px] font-black text-slate-600 uppercase tracking-tighter">
-            Tutorial en Vivo: {searchQuery}
+        <div className="flex items-center gap-2 text-red-600">
+          <Youtube className="h-4 w-4" />
+          <span className="text-[10px] font-black uppercase tracking-tighter text-slate-600">
+            Tutorial detectado por AgroTech IA
           </span>
         </div>
-        <Youtube className="h-4 w-4 text-red-600 opacity-50" />
       </div>
     </div>
   );
