@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -13,8 +12,7 @@ import {
   Activity, 
   Clock,
   Sun,
-  Zap,
-  Leaf
+  Zap
 } from "lucide-react";
 import { useDatabase } from "@/firebase";
 import { ref, onValue } from "firebase/database";
@@ -43,7 +41,6 @@ export function SensorGrid() {
       }
       setLoading(false);
     }, (error) => {
-      console.error("Error leyendo Realtime Database:", error);
       setLoading(false);
     });
 
@@ -66,35 +63,35 @@ export function SensorGrid() {
         <CardContent className="flex flex-col items-center justify-center p-12 text-muted-foreground">
           <AlertCircle className="mb-2 h-8 w-8 text-primary/40" />
           <p className="font-medium text-center">Esperando datos de los sensores...</p>
-          <p className="text-xs mt-1">Asegúrate de que tu dispositivo esté enviando datos al nodo /sensores en Realtime Database</p>
+          <p className="text-xs mt-1 text-center">Tu otra app debe enviar datos al nodo /sensores para verlos aquí.</p>
         </CardContent>
       </Card>
     );
   }
 
-  // Mapeo exhaustivo de datos. Usamos ?? para permitir valores de 0.
+  // Mapeo exhaustivo para mostrar TODOS los datos posibles
   const sensors = [
     {
       title: "Humedad Aire",
-      value: sensorData.humedad ?? sensorData.humidity ?? null,
+      value: sensorData.humedad ?? sensorData.humidity ?? sensorData.h,
       unit: "%",
-      status: (sensorData.humedad ?? sensorData.humidity ?? 0) > 80 ? "Alta" : "Normal",
+      status: (sensorData.humedad ?? 0) > 80 ? "Alta" : "Normal",
       icon: Droplets,
       color: "text-blue-500",
       bg: "bg-blue-50",
     },
     {
       title: "Temperatura",
-      value: sensorData.temperatura ?? sensorData.temperature ?? null,
+      value: sensorData.temperatura ?? sensorData.temperature ?? sensorData.t,
       unit: "°C",
-      status: (sensorData.temperatura ?? sensorData.temperature ?? 0) > 32 ? "Elevada" : "Óptima",
+      status: (sensorData.temperatura ?? 0) > 32 ? "Elevada" : "Óptima",
       icon: Thermometer,
       color: "text-orange-500",
       bg: "bg-orange-50",
     },
     {
       title: "Humedad Suelo",
-      value: sensorData.humedad_suelo ?? sensorData.soil_moisture ?? sensorData.soil ?? null,
+      value: sensorData.humedad_suelo ?? sensorData.soil_moisture ?? sensorData.hs,
       unit: "%",
       status: (sensorData.humedad_suelo ?? 0) < 30 ? "Seco" : "Húmedo",
       icon: Activity,
@@ -103,7 +100,7 @@ export function SensorGrid() {
     },
     {
       title: "Luz Solar",
-      value: sensorData.luz ?? sensorData.light ?? sensorData.lux ?? null,
+      value: sensorData.luz ?? sensorData.light ?? sensorData.lux,
       unit: " lux",
       status: "Monitoreando",
       icon: Sun,
@@ -112,7 +109,7 @@ export function SensorGrid() {
     },
     {
       title: "Presión",
-      value: sensorData.presion ?? sensorData.pressure ?? null,
+      value: sensorData.presion ?? sensorData.pressure ?? sensorData.p,
       unit: " hPa",
       status: "Estable",
       icon: Gauge,
@@ -121,7 +118,7 @@ export function SensorGrid() {
     },
     {
       title: "Evapotranspiración",
-      value: sensorData.evapotranspiracion ?? sensorData.evapotranspiration ?? sensorData.et ?? null,
+      value: sensorData.evapotranspiracion ?? sensorData.evapotranspiration ?? sensorData.et,
       unit: " mm",
       status: "Calculado",
       icon: Wind,
@@ -130,7 +127,7 @@ export function SensorGrid() {
     },
     {
       title: "Punto de Rocío",
-      value: sensorData.punto_rocio ?? sensorData.dewPoint ?? null,
+      value: sensorData.punto_rocio ?? sensorData.dewPoint ?? sensorData.dp,
       unit: "°C",
       status: "Ambiental",
       icon: CloudRain,
@@ -139,24 +136,24 @@ export function SensorGrid() {
     },
     {
       title: "Batería / Nodo",
-      value: sensorData.bateria ?? sensorData.battery ?? sensorData.voltaje ?? null,
-      unit: sensorData.battery ? "%" : "V",
+      value: sensorData.bateria ?? sensorData.battery ?? sensorData.v,
+      unit: (sensorData.battery !== undefined) ? "%" : "V",
       status: "Activo",
       icon: Zap,
       color: "text-cyan-600",
       bg: "bg-cyan-50",
     }
-  ].filter(s => s.value !== null); // Solo mostrar si el dato existe en la base de datos
+  ].filter(s => s.value !== undefined && s.value !== null);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white/50 w-fit px-3 py-1 rounded-full border shadow-sm">
           <Clock className="h-3 w-3" />
-          Última actualización: <span className="font-bold text-primary">{lastUpdate || "Recibiendo..."}</span>
+          Actualizado: <span className="font-bold text-primary">{lastUpdate || "..."}</span>
         </div>
         <div className="text-[10px] font-bold text-primary/60 uppercase tracking-widest">
-          {sensors.length} Sensores Activos
+          {sensors.length} Sensores Detectados
         </div>
       </div>
       
