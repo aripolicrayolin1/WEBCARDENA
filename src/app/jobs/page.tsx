@@ -5,20 +5,22 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Briefcase, MapPin, Search, Plus, Clock, DollarSign, Loader2 } from "lucide-react";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { Briefcase, MapPin, Search, Plus, Clock, Loader2, LogIn } from "lucide-react";
+import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy } from "firebase/firestore";
 import Link from "next/link";
 
 export default function JobsPage() {
   const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
 
   const jobsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null;
     return query(collection(firestore, "job_postings"), orderBy("createdAt", "desc"));
-  }, [firestore]);
+  }, [firestore, user]);
 
-  const { data: jobs, isLoading } = useCollection(jobsQuery);
+  const { data: jobs, isLoading: isJobsLoading } = useCollection(jobsQuery);
+  const isLoading = isUserLoading || isJobsLoading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -54,7 +56,16 @@ export default function JobsPage() {
           </aside>
 
           <div className="flex-1 space-y-4">
-            {isLoading ? (
+            {!user && !isUserLoading ? (
+              <div className="text-center py-20 bg-white rounded-xl shadow-sm border border-dashed">
+                <Briefcase className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
+                <h3 className="text-xl font-bold font-headline mb-2">Inicia sesión para ver vacantes</h3>
+                <p className="text-muted-foreground mb-6">Debes estar registrado para ver las oportunidades laborales del campo.</p>
+                <Button asChild className="bg-primary">
+                  <Link href="/login"><LogIn className="mr-2 h-4 w-4" /> Iniciar Sesión</Link>
+                </Button>
+              </div>
+            ) : isLoading ? (
               <div className="flex justify-center p-20"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
             ) : jobs && jobs.length > 0 ? (
               jobs.map((job) => (

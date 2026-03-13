@@ -38,7 +38,7 @@ export default function Home() {
           <div className="relative h-[400px] lg:h-[500px] rounded-3xl overflow-hidden shadow-2xl">
             <Image 
               src="https://picsum.photos/seed/hidalgo-farm/800/600" 
-              alt="Hidalgo Field" 
+              alt="Campo de Hidalgo" 
               fill 
               className="object-cover"
               data-ai-hint="farm field"
