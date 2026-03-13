@@ -12,7 +12,8 @@ import {
   Activity, 
   Clock,
   Sun,
-  Zap
+  Zap,
+  Waves
 } from "lucide-react";
 import { useDatabase } from "@/firebase";
 import { ref, onValue } from "firebase/database";
@@ -41,6 +42,7 @@ export function SensorGrid() {
       }
       setLoading(false);
     }, (error) => {
+      console.error("Error leyendo sensores:", error);
       setLoading(false);
     });
 
@@ -63,17 +65,17 @@ export function SensorGrid() {
         <CardContent className="flex flex-col items-center justify-center p-12 text-muted-foreground">
           <AlertCircle className="mb-2 h-8 w-8 text-primary/40" />
           <p className="font-medium text-center">Esperando datos de los sensores...</p>
-          <p className="text-xs mt-1 text-center">Tu otra app debe enviar datos al nodo /sensores para verlos aquí.</p>
+          <p className="text-xs mt-1 text-center">Asegúrate de que tu otra app esté enviando datos al nodo /sensores.</p>
         </CardContent>
       </Card>
     );
   }
 
-  // Mapeo exhaustivo para mostrar TODOS los datos posibles
-  const sensors = [
+  // Mapeo exhaustivo para mostrar TODOS los datos posibles, detectando múltiples variantes de nombres de campos
+  const sensorConfigs = [
     {
       title: "Humedad Aire",
-      value: sensorData.humedad ?? sensorData.humidity ?? sensorData.h,
+      value: sensorData.humedad ?? sensorData.humidity ?? sensorData.h ?? sensorData.H,
       unit: "%",
       status: (sensorData.humedad ?? 0) > 80 ? "Alta" : "Normal",
       icon: Droplets,
@@ -82,7 +84,7 @@ export function SensorGrid() {
     },
     {
       title: "Temperatura",
-      value: sensorData.temperatura ?? sensorData.temperature ?? sensorData.t,
+      value: sensorData.temperatura ?? sensorData.temperature ?? sensorData.t ?? sensorData.T,
       unit: "°C",
       status: (sensorData.temperatura ?? 0) > 32 ? "Elevada" : "Óptima",
       icon: Thermometer,
@@ -91,16 +93,16 @@ export function SensorGrid() {
     },
     {
       title: "Humedad Suelo",
-      value: sensorData.humedad_suelo ?? sensorData.soil_moisture ?? sensorData.hs,
+      value: sensorData.humedad_suelo ?? sensorData.soil_moisture ?? sensorData.hs ?? sensorData.HS ?? sensorData.soil,
       unit: "%",
-      status: (sensorData.humedad_suelo ?? 0) < 30 ? "Seco" : "Húmedo",
-      icon: Activity,
+      status: (sensorData.humedad_suelo ?? 0) < 30 ? "Baja" : "Adecuada",
+      icon: Waves,
       color: "text-emerald-600",
       bg: "bg-emerald-50",
     },
     {
       title: "Luz Solar",
-      value: sensorData.luz ?? sensorData.light ?? sensorData.lux,
+      value: sensorData.luz ?? sensorData.light ?? sensorData.lux ?? sensorData.L,
       unit: " lux",
       status: "Monitoreando",
       icon: Sun,
@@ -109,7 +111,7 @@ export function SensorGrid() {
     },
     {
       title: "Presión",
-      value: sensorData.presion ?? sensorData.pressure ?? sensorData.p,
+      value: sensorData.presion ?? sensorData.pressure ?? sensorData.p ?? sensorData.P,
       unit: " hPa",
       status: "Estable",
       icon: Gauge,
@@ -118,7 +120,7 @@ export function SensorGrid() {
     },
     {
       title: "Evapotranspiración",
-      value: sensorData.evapotranspiracion ?? sensorData.evapotranspiration ?? sensorData.et,
+      value: sensorData.evapotranspiracion ?? sensorData.evapotranspiration ?? sensorData.et ?? sensorData.ET,
       unit: " mm",
       status: "Calculado",
       icon: Wind,
@@ -127,7 +129,7 @@ export function SensorGrid() {
     },
     {
       title: "Punto de Rocío",
-      value: sensorData.punto_rocio ?? sensorData.dewPoint ?? sensorData.dp,
+      value: sensorData.punto_rocio ?? sensorData.dewPoint ?? sensorData.dp ?? sensorData.DP,
       unit: "°C",
       status: "Ambiental",
       icon: CloudRain,
@@ -135,49 +137,58 @@ export function SensorGrid() {
       bg: "bg-purple-50",
     },
     {
-      title: "Batería / Nodo",
-      value: sensorData.bateria ?? sensorData.battery ?? sensorData.v,
-      unit: (sensorData.battery !== undefined) ? "%" : "V",
+      title: "Energía / Batería",
+      value: sensorData.bateria ?? sensorData.battery ?? sensorData.v ?? sensorData.V ?? sensorData.bat,
+      unit: (sensorData.battery !== undefined || sensorData.bateria !== undefined) ? "%" : "V",
       status: "Activo",
       icon: Zap,
       color: "text-cyan-600",
       bg: "bg-cyan-50",
     }
-  ].filter(s => s.value !== undefined && s.value !== null);
+  ];
+
+  // Filtramos solo los que tienen datos reales
+  const activeSensors = sensorConfigs.filter(s => s.value !== undefined && s.value !== null);
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-white/50 w-fit px-3 py-1 rounded-full border shadow-sm">
           <Clock className="h-3 w-3" />
-          Actualizado: <span className="font-bold text-primary">{lastUpdate || "..."}</span>
+          Actualizado: <span className="font-bold text-primary">{lastUpdate || "Recibiendo..."}</span>
         </div>
         <div className="text-[10px] font-bold text-primary/60 uppercase tracking-widest">
-          {sensors.length} Sensores Detectados
+          {activeSensors.length} Sensores Activos
         </div>
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {sensors.map((sensor) => (
-          <Card key={sensor.title} className="overflow-hidden border-none shadow-sm bg-white hover:shadow-md transition-all group">
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground group-hover:text-primary transition-colors">
-                {sensor.title}
-              </CardTitle>
-              <div className={`p-2 rounded-full ${sensor.bg} transition-transform group-hover:scale-110`}>
-                <sensor.icon className={`h-4 w-4 ${sensor.color}`} />
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold font-headline">
-                {sensor.value}{sensor.unit}
-              </div>
-              <p className="text-[10px] text-muted-foreground mt-1">
-                Estado: <span className="font-bold text-primary">{sensor.status}</span>
-              </p>
-            </CardContent>
-          </Card>
-        ))}
+        {activeSensors.length > 0 ? (
+          activeSensors.map((sensor) => (
+            <Card key={sensor.title} className="overflow-hidden border-none shadow-sm bg-white hover:shadow-md transition-all group">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                <CardTitle className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground group-hover:text-primary transition-colors">
+                  {sensor.title}
+                </CardTitle>
+                <div className={`p-2 rounded-full ${sensor.bg} transition-transform group-hover:scale-110`}>
+                  <sensor.icon className={`h-4 w-4 ${sensor.color}`} />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold font-headline">
+                  {sensor.value}{sensor.unit}
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-1">
+                  Estado: <span className="font-bold text-primary">{sensor.status}</span>
+                </p>
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          <div className="col-span-full py-8 text-center text-muted-foreground text-sm">
+            No se encontraron claves de sensores conocidas en tus datos actuales.
+          </div>
+        )}
       </div>
     </div>
   );
