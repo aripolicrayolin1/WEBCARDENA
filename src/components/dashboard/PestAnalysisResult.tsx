@@ -1,10 +1,11 @@
+
 "use client";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ShieldCheck, Bug, Pill, Youtube, Home } from "lucide-react";
+import { ShieldCheck, Bug, Home, Youtube } from "lucide-react";
 import type { PredictivePestAnalysisOutput } from "@/ai/flows/predictive-pest-analysis";
+import { YouTubePlayer } from "./YouTubePlayer";
 
 export function PestAnalysisResult({ data }: { data: PredictivePestAnalysisOutput }) {
   const riskColor = {
@@ -14,14 +15,9 @@ export function PestAnalysisResult({ data }: { data: PredictivePestAnalysisOutpu
     muy_alto: "bg-red-100 text-red-800",
   }[data.pestSuitability.overallRisk];
 
-  const handleYoutubeSearch = (query: string) => {
-    const encodedQuery = encodeURIComponent(query);
-    window.open(`https://www.youtube.com/results?search_query=${encodedQuery}`, '_blank');
-  };
-
   return (
     <div className="space-y-6">
-      <Card className="border-l-4 border-l-primary shadow-lg overflow-hidden">
+      <Card className="border-l-4 border-l-primary shadow-lg overflow-hidden border-none bg-white">
         <CardHeader className="bg-primary/5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -61,31 +57,30 @@ export function PestAnalysisResult({ data }: { data: PredictivePestAnalysisOutpu
                 <Home className="h-5 w-5" />
                 Soluciones y Remedios
               </h3>
-              <div className="space-y-4">
+              <div className="space-y-6">
                 {data.recommendations.map((rec, i) => (
-                  <div key={i} className="p-4 bg-accent/5 rounded-xl border border-accent/20 hover:bg-accent/10 transition-colors">
-                    <div className="flex items-center justify-between mb-2">
-                      <Badge className="bg-primary/20 text-primary border-none text-[10px] font-bold uppercase">
-                        {rec.type.replace('_', ' ')}
-                      </Badge>
-                    </div>
-                    <p className="text-sm font-bold mb-1">{rec.details}</p>
-                    {rec.homeRemedy && (
-                      <div className="bg-white/60 p-2 rounded-md mt-2 mb-2">
-                        <p className="text-xs text-primary font-medium italic">Remedio Tradicional: {rec.homeRemedy}</p>
+                  <div key={i} className="space-y-3">
+                    <div className="p-4 bg-accent/5 rounded-xl border border-accent/20">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge className="bg-primary/20 text-primary border-none text-[10px] font-bold uppercase">
+                          {rec.type.replace('_', ' ')}
+                        </Badge>
                       </div>
-                    )}
-                    <p className="text-xs text-muted-foreground mb-3">{rec.rationale}</p>
-                    
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="w-full text-xs gap-2 border-red-200 hover:bg-red-50 hover:text-red-600"
-                      onClick={() => handleYoutubeSearch(rec.youtubeSearchQuery)}
-                    >
-                      <Youtube className="h-4 w-4" />
-                      Ver video tutorial
-                    </Button>
+                      <p className="text-sm font-bold mb-1">{rec.details}</p>
+                      {rec.homeRemedy && (
+                        <div className="bg-white/60 p-2 rounded-md mt-2 mb-2">
+                          <p className="text-xs text-primary font-medium italic">Remedio Tradicional: {rec.homeRemedy}</p>
+                        </div>
+                      )}
+                      <p className="text-xs text-muted-foreground mb-3">{rec.rationale}</p>
+                      
+                      <div className="mt-4">
+                        <div className="flex items-center gap-2 mb-2 text-red-600 font-bold text-[10px] uppercase tracking-wider">
+                          <Youtube className="h-3 w-3" /> Video Tutorial Recomendado
+                        </div>
+                        <YouTubePlayer searchQuery={rec.youtubeSearchQuery} />
+                      </div>
+                    </div>
                   </div>
                 ))}
               </div>
