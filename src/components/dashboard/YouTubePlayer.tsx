@@ -13,7 +13,7 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // TU API KEY PROPORCIONADA
+  // API KEY DE YOUTUBE PROPORCIONADA POR EL USUARIO
   const API_KEY = "AIzaSyADOoCmVQbCxyKL0bRp_sctAgoeSito8JY";
 
   useEffect(() => {
