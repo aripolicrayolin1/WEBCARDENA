@@ -13,7 +13,8 @@ import {
   Clock,
   Sun,
   Zap,
-  Waves
+  Waves,
+  Activity
 } from "lucide-react";
 import { useDatabase } from "@/firebase";
 import { ref, onValue } from "firebase/database";
@@ -27,7 +28,6 @@ export function SensorGrid() {
   useEffect(() => {
     if (!database) return;
 
-    // Referencia al nodo '/sensores' en Realtime Database
     const sensorsRef = ref(database, "sensores");
 
     const unsubscribe = onValue(sensorsRef, (snapshot) => {
@@ -42,7 +42,6 @@ export function SensorGrid() {
       }
       setLoading(false);
     }, (error) => {
-      console.error("Error leyendo sensores:", error);
       setLoading(false);
     });
 
@@ -71,82 +70,21 @@ export function SensorGrid() {
     );
   }
 
-  const sensorConfigs = [
-    {
-      title: "Humedad Aire",
-      value: sensorData.humedad ?? sensorData.humidity ?? sensorData.h ?? sensorData.H,
-      unit: "%",
-      status: (sensorData.humedad ?? 0) > 80 ? "Alta" : "Normal",
-      icon: Droplets,
-      color: "text-blue-500",
-      bg: "bg-blue-50",
-    },
-    {
-      title: "Temperatura",
-      value: sensorData.temperatura ?? sensorData.temperature ?? sensorData.t ?? sensorData.T,
-      unit: "°C",
-      status: (sensorData.temperatura ?? 0) > 32 ? "Elevada" : "Óptima",
-      icon: Thermometer,
-      color: "text-orange-500",
-      bg: "bg-orange-50",
-    },
-    {
-      title: "Humedad Suelo",
-      value: sensorData.humedad_suelo ?? sensorData.soil_moisture ?? sensorData.hs ?? sensorData.HS ?? sensorData.soil,
-      unit: "%",
-      status: (sensorData.humedad_suelo ?? 0) < 30 ? "Baja" : "Adecuada",
-      icon: Waves,
-      color: "text-emerald-600",
-      bg: "bg-emerald-50",
-    },
-    {
-      title: "Luz Solar",
-      value: sensorData.luz ?? sensorData.light ?? sensorData.lux ?? sensorData.L,
-      unit: " lux",
-      status: "Monitoreando",
-      icon: Sun,
-      color: "text-yellow-500",
-      bg: "bg-yellow-50",
-    },
-    {
-      title: "Presión",
-      value: sensorData.presion ?? sensorData.pressure ?? sensorData.p ?? sensorData.P,
-      unit: " hPa",
-      status: "Estable",
-      icon: Gauge,
-      color: "text-slate-500",
-      bg: "bg-slate-50",
-    },
-    {
-      title: "Evapotranspiración",
-      value: sensorData.evapotranspiracion ?? sensorData.evapotranspiration ?? sensorData.et ?? sensorData.ET,
-      unit: " mm",
-      status: "Calculado",
-      icon: Wind,
-      color: "text-green-600",
-      bg: "bg-green-50",
-    },
-    {
-      title: "Punto de Rocío",
-      value: sensorData.punto_rocio ?? sensorData.dewPoint ?? sensorData.dp ?? sensorData.DP,
-      unit: "°C",
-      status: "Ambiental",
-      icon: CloudRain,
-      color: "text-purple-500",
-      bg: "bg-purple-50",
-    },
-    {
-      title: "Batería",
-      value: sensorData.bateria ?? sensorData.battery ?? sensorData.v ?? sensorData.V ?? sensorData.bat,
-      unit: (sensorData.battery !== undefined || sensorData.bateria !== undefined) ? "%" : "V",
-      status: "Activo",
-      icon: Zap,
-      color: "text-cyan-600",
-      bg: "bg-cyan-50",
-    }
-  ];
+  // Mapeo dinámico para mostrar TODO lo que venga en el objeto
+  const getIcon = (key: string) => {
+    const k = key.toLowerCase();
+    if (k.includes('temp')) return { icon: Thermometer, color: "text-orange-500", bg: "bg-orange-50" };
+    if (k.includes('hum') && !k.includes('suelo')) return { icon: Droplets, color: "text-blue-500", bg: "bg-blue-50" };
+    if (k.includes('suelo') || k.includes('soil')) return { icon: Waves, color: "text-emerald-600", bg: "bg-emerald-50" };
+    if (k.includes('luz') || k.includes('lux') || k.includes('light')) return { icon: Sun, color: "text-yellow-500", bg: "bg-yellow-50" };
+    if (k.includes('pres') || k.includes('bar')) return { icon: Gauge, color: "text-slate-500", bg: "bg-slate-50" };
+    if (k.includes('bat') || k.includes('volt') || k.includes('v')) return { icon: Zap, color: "text-cyan-600", bg: "bg-cyan-50" };
+    if (k.includes('viento') || k.includes('wind') || k.includes('evapo')) return { icon: Wind, color: "text-green-600", bg: "bg-green-50" };
+    if (k.includes('rocio') || k.includes('dew')) return { icon: CloudRain, color: "text-purple-500", bg: "bg-purple-50" };
+    return { icon: Activity, color: "text-primary", bg: "bg-primary/10" };
+  };
 
-  const activeSensors = sensorConfigs.filter(s => s.value !== undefined && s.value !== null);
+  const sensorKeys = Object.keys(sensorData);
 
   return (
     <div className="space-y-4">
@@ -156,37 +94,35 @@ export function SensorGrid() {
           Actualizado: <span className="font-bold text-primary">{lastUpdate || "Recibiendo..."}</span>
         </div>
         <div className="text-[10px] font-bold text-primary/60 uppercase tracking-widest">
-          {activeSensors.length} Sensores Activos
+          {sensorKeys.length} Datos Detectados
         </div>
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {activeSensors.length > 0 ? (
-          activeSensors.map((sensor) => (
-            <Card key={sensor.title} className="overflow-hidden border-none shadow-sm bg-white hover:shadow-md transition-all group">
+        {sensorKeys.map((key) => {
+          const config = getIcon(key);
+          const value = sensorData[key];
+          return (
+            <Card key={key} className="overflow-hidden border-none shadow-sm bg-white hover:shadow-md transition-all group">
               <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
                 <CardTitle className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground group-hover:text-primary transition-colors">
-                  {sensor.title}
+                  {key.replace('_', ' ')}
                 </CardTitle>
-                <div className={`p-2 rounded-full ${sensor.bg} transition-transform group-hover:scale-110`}>
-                  <sensor.icon className={`h-4 w-4 ${sensor.color}`} />
+                <div className={`p-2 rounded-full ${config.bg} transition-transform group-hover:scale-110`}>
+                  <config.icon className={`h-4 w-4 ${config.color}`} />
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold font-headline">
-                  {sensor.value}{sensor.unit}
+                  {value}
+                  <span className="text-xs ml-1 text-muted-foreground">
+                    {key.toLowerCase().includes('temp') ? '°C' : key.toLowerCase().includes('hum') ? '%' : ''}
+                  </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  Estado: <span className="font-bold text-primary">{sensor.status}</span>
-                </p>
               </CardContent>
             </Card>
-          ))
-        ) : (
-          <div className="col-span-full py-8 text-center text-muted-foreground text-sm">
-            No se encontraron claves de sensores conocidas en tus datos actuales.
-          </div>
-        )}
+          );
+        })}
       </div>
     </div>
   );
