@@ -1,3 +1,6 @@
+
+"use client";
+
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Leaf, Shield, Users, ChartColumn, ArrowRight, Store } from "lucide-react";
@@ -35,7 +38,7 @@ export default function Home() {
           <div className="relative h-[400px] lg:h-[500px] rounded-3xl overflow-hidden shadow-2xl">
             <Image 
               src="https://picsum.photos/seed/hidalgo-farm/800/600" 
-              alt="Campo de Hidalgo" 
+              alt="Hidalgo Field" 
               fill 
               className="object-cover"
               data-ai-hint="farm field"

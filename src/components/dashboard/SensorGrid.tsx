@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -9,7 +10,6 @@ import {
   Wind, 
   AlertCircle, 
   Gauge, 
-  Activity, 
   Clock,
   Sun,
   Zap,
@@ -71,7 +71,6 @@ export function SensorGrid() {
     );
   }
 
-  // Mapeo exhaustivo para mostrar TODOS los datos posibles, detectando múltiples variantes de nombres de campos
   const sensorConfigs = [
     {
       title: "Humedad Aire",
@@ -137,7 +136,7 @@ export function SensorGrid() {
       bg: "bg-purple-50",
     },
     {
-      title: "Energía / Batería",
+      title: "Batería",
       value: sensorData.bateria ?? sensorData.battery ?? sensorData.v ?? sensorData.V ?? sensorData.bat,
       unit: (sensorData.battery !== undefined || sensorData.bateria !== undefined) ? "%" : "V",
       status: "Activo",
@@ -147,7 +146,6 @@ export function SensorGrid() {
     }
   ];
 
-  // Filtramos solo los que tienen datos reales
   const activeSensors = sensorConfigs.filter(s => s.value !== undefined && s.value !== null);
 
   return (
