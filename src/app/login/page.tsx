@@ -20,25 +20,43 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Redirigir al dashboard si ya hay un usuario logueado
+  // Redirección inmediata cuando el usuario es detectado
   useEffect(() => {
     if (user && !isUserLoading) {
-      router.push('/dashboard');
+      router.replace('/dashboard');
     }
   }, [user, isUserLoading, router]);
+
+  const handleGoogleLogin = async () => {
+    setIsSubmitting(true);
+    try {
+      await initiateGoogleSignIn(auth);
+    } catch (error) {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleFacebookLogin = async () => {
+    setIsSubmitting(true);
+    try {
+      await initiateFacebookSignIn(auth);
+    } catch (error) {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleEmailLogin = () => {
     if (email && password) {
       setIsSubmitting(true);
       initiateEmailSignIn(auth, email, password);
-      // El useEffect se encargará de la redirección al detectar el cambio de estado
     }
   };
 
-  if (isUserLoading) {
+  if (isUserLoading || (user && !isUserLoading)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-primary/5">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      <div className="min-h-screen flex flex-col items-center justify-center bg-primary/5">
+        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+        <p className="text-primary font-headline font-semibold">Cargando tu perfil de AgroTech...</p>
       </div>
     );
   }
@@ -62,7 +80,8 @@ export default function Login() {
             <Button 
               variant="outline" 
               className="flex items-center gap-2"
-              onClick={() => initiateGoogleSignIn(auth)}
+              onClick={handleGoogleLogin}
+              disabled={isSubmitting}
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path
@@ -87,7 +106,8 @@ export default function Login() {
             <Button 
               variant="outline" 
               className="flex items-center gap-2"
-              onClick={() => initiateFacebookSignIn(auth)}
+              onClick={handleFacebookLogin}
+              disabled={isSubmitting}
             >
               <Facebook className="h-4 w-4 text-[#1877F2]" fill="#1877F2" />
               Facebook
