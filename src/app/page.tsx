@@ -1,3 +1,4 @@
+
 import { Navbar } from "@/components/layout/Navbar";
 import { Button } from "@/components/ui/button";
 import { Leaf, Shield, Users, BarChart3, ArrowRight, Store } from "lucide-react";
