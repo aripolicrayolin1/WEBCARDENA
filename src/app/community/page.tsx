@@ -21,15 +21,9 @@ export default function Community() {
     return query(collection(firestore, "marketplace_products"), orderBy("createdAt", "desc"), limit(12));
   }, [firestore, user]);
 
-  const jobsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return query(collection(firestore, "job_postings"), orderBy("createdAt", "desc"), limit(10));
-  }, [firestore, user]);
-
   const { data: products, isLoading: loadingProducts } = useCollection(productsQuery);
-  const { data: jobs, isLoading: loadingJobs } = useCollection(jobsQuery);
 
-  const isLoading = isUserLoading || (user && (loadingProducts || loadingJobs));
+  const isLoading = isUserLoading || (user && loadingProducts);
 
   return (
     <div className="min-h-screen bg-background">
@@ -37,7 +31,7 @@ export default function Community() {
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold font-headline text-primary">Comunidad AgroTech</h1>
-          <p className="text-muted-foreground">Conectado al proyecto compartido. Vea lo que otros agricultores publican.</p>
+          <p className="text-muted-foreground">Conectado al proyecto compartido de Hidalgo.</p>
         </div>
 
         {!user && !isUserLoading ? (
@@ -45,54 +39,44 @@ export default function Community() {
             <Store className="h-16 w-16 text-primary/20 mx-auto mb-6" />
             <h2 className="text-2xl font-bold font-headline text-primary mb-4">Acceso a la Red Compartida</h2>
             <p className="text-muted-foreground mb-8 text-lg">
-              Para ver el Marketplace y la Bolsa de Trabajo de Hidalgo, es necesario formar parte de la red de agricultores autenticados.
+              Inicia sesión para ver el Marketplace y la Bolsa de Trabajo de Hidalgo.
             </p>
             <Button size="lg" className="bg-primary px-8" asChild>
               <Link href="/login"><LogIn className="mr-2 h-5 w-5" /> Unirse a la Comunidad</Link>
             </Button>
           </Card>
         ) : (
-          <Tabs defaultValue="marketplace" className="space-y-8">
+          <div className="space-y-8">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-              <TabsList className="bg-white border">
-                <TabsTrigger value="marketplace" className="data-[state=active]:bg-primary data-[state=active]:text-white">
-                  <Store className="mr-2 h-4 w-4" /> Marketplace
-                </TabsTrigger>
-                <TabsTrigger value="jobs" className="data-[state=active]:bg-primary data-[state=active]:text-white">
-                  <Briefcase className="mr-2 h-4 w-4" /> Bolsa de Trabajo
-                </TabsTrigger>
-              </TabsList>
-              
-              <div className="relative w-full sm:w-64">
+              <div className="relative w-full sm:w-96">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input 
                   type="text" 
-                  placeholder="Buscar en el proyecto..." 
+                  placeholder="Buscar productos en el proyecto..." 
                   className="w-full pl-10 pr-4 py-2 rounded-full border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
+              <Button className="bg-primary hover:bg-primary/90 w-full sm:w-auto" asChild>
+                <Link href="/community/new"><Plus className="mr-2 h-4 w-4" /> Publicar Producto</Link>
+              </Button>
             </div>
 
-            <TabsContent value="marketplace">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold font-headline">Productos de la Red</h2>
-                <Button size="sm" className="bg-primary hover:bg-primary/90" asChild>
-                  <Link href="/login"><Plus className="mr-2 h-4 w-4" /> Publicar Producto</Link>
-                </Button>
-              </div>
-
+            <section>
+              <h2 className="text-xl font-bold font-headline mb-6">Marketplace de la Red</h2>
+              
               {isLoading ? (
                 <div className="flex justify-center p-20"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>
               ) : products && products.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {products.map((product) => (
-                    <Card key={product.id} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-shadow">
+                    <Card key={product.id} className="overflow-hidden border-none shadow-sm hover:shadow-md transition-shadow bg-white">
                       <div className="relative h-40">
                         <Image 
                           src={product.imageUrl || `https://picsum.photos/seed/${product.id}/300/200`} 
                           alt={product.title} 
                           fill 
                           className="object-cover" 
+                          data-ai-hint="farm products"
                         />
                         <Badge className="absolute top-2 right-2 bg-accent text-accent-foreground border-none">
                           {product.category}
@@ -108,28 +92,21 @@ export default function Community() {
                         <p className="text-sm text-muted-foreground line-clamp-2">{product.description}</p>
                       </CardContent>
                       <CardFooter className="p-4 pt-0">
-                        <Button className="w-full" variant="outline">Contactar Vendedor</Button>
+                        <Button className="w-full" variant="outline" size="sm">Contactar</Button>
                       </CardFooter>
                     </Card>
                   ))}
                 </div>
               ) : (
                 <div className="text-center py-20 bg-white rounded-xl border-2 border-dashed">
-                  <p className="text-muted-foreground">No hay productos en el proyecto compartido todavía.</p>
+                  <p className="text-muted-foreground">No hay productos publicados aún.</p>
+                  <Button asChild variant="link" className="mt-2 text-primary">
+                    <Link href="/community/new">Sé el primero en publicar</Link>
+                  </Button>
                 </div>
               )}
-            </TabsContent>
-
-            <TabsContent value="jobs">
-              {/* Contenido de empleos similar... */}
-              <div className="text-center py-20 bg-white rounded-xl border-2 border-dashed">
-                 <p className="text-muted-foreground">Utiliza la pestaña de Empleos arriba para ver todas las vacantes.</p>
-                 <Button asChild variant="outline" className="mt-4">
-                   <Link href="/jobs">Ir a Bolsa de Trabajo</Link>
-                 </Button>
-              </div>
-            </TabsContent>
-          </Tabs>
+            </section>
+          </div>
         )}
       </main>
     </div>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Map, Maximize2, Layers, Loader2, MapPin } from "lucide-react";
 import Image from "next/image";
 import { useCollection, useFirestore, useMemoFirebase, useUser } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { collection, query } from "firebase/firestore";
 import Link from "next/link";
 
 export default function Farms() {
@@ -31,12 +31,12 @@ export default function Farms() {
             <p className="text-muted-foreground">Gestiona tus parcelas conectadas al proyecto compartido.</p>
           </div>
           <Button className="bg-primary hover:bg-primary/90" asChild>
-            <Link href="/login"><Plus className="mr-2 h-4 w-4" /> Registrar Nueva Finca</Link>
+            <Link href="/farms/new"><Plus className="mr-2 h-4 w-4" /> Registrar Nueva Finca</Link>
           </Button>
         </div>
 
         {!user ? (
-          <div className="text-center py-20 bg-white rounded-xl shadow-sm">
+          <div className="text-center py-20 bg-white rounded-xl shadow-sm border">
             <p className="mb-4">Debes iniciar sesión para ver tus fincas.</p>
             <Button asChild><Link href="/login">Ir a Iniciar Sesión</Link></Button>
           </div>
@@ -45,7 +45,7 @@ export default function Farms() {
         ) : farms && farms.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {farms.map((farm) => (
-              <Card key={farm.id} className="overflow-hidden hover:shadow-xl transition-all border-none group">
+              <Card key={farm.id} className="overflow-hidden hover:shadow-xl transition-all border-none group bg-white">
                 <div className="relative h-48">
                   <Image 
                     src={`https://picsum.photos/seed/${farm.id}/400/250`} 
@@ -85,7 +85,10 @@ export default function Farms() {
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-xl border-2 border-dashed">
-            <p className="text-muted-foreground">No tienes fincas registradas aún en este proyecto.</p>
+            <p className="text-muted-foreground">No tienes fincas registradas aún.</p>
+            <Button asChild variant="link" className="mt-2 text-primary">
+              <Link href="/farms/new">Registra tu primera finca</Link>
+            </Button>
           </div>
         )}
       </main>
