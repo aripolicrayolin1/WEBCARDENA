@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Loader2, YoutubeOff } from "lucide-react";
+import { Loader2, VideoOff } from "lucide-react";
 
 interface YouTubePlayerProps {
   searchQuery: string;
@@ -44,7 +44,7 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
     }
 
     fetchVideo();
-  }, [searchQuery]);
+  }, [searchQuery, API_KEY]);
 
   if (loading) {
     return (
@@ -57,7 +57,7 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
   if (error || !videoId) {
     return (
       <div className="aspect-video w-full bg-muted rounded-lg flex flex-col items-center justify-center text-muted-foreground p-4 text-center">
-        <YoutubeOff className="h-8 w-8 mb-2 opacity-20" />
+        <VideoOff className="h-8 w-8 mb-2 opacity-20" />
         <p className="text-[10px]">No se encontró un video tutorial para esta solución.</p>
       </div>
     );
