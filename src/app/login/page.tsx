@@ -1,25 +1,47 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Leaf, Facebook } from "lucide-react";
+import { Leaf, Facebook, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useAuth } from "@/firebase";
+import { useRouter } from "next/navigation";
+import { useAuth, useUser } from "@/firebase";
 import { initiateFacebookSignIn, initiateGoogleSignIn, initiateEmailSignIn } from "@/firebase/non-blocking-login";
 
 export default function Login() {
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Redirigir al dashboard si ya hay un usuario logueado
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleEmailLogin = () => {
     if (email && password) {
+      setIsSubmitting(true);
       initiateEmailSignIn(auth, email, password);
+      // El useEffect se encargará de la redirección al detectar el cambio de estado
     }
   };
+
+  if (isUserLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-primary/5">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-primary/5 p-4">
@@ -108,8 +130,9 @@ export default function Login() {
           <Button 
             className="w-full bg-primary hover:bg-primary/90"
             onClick={handleEmailLogin}
+            disabled={isSubmitting}
           >
-            Iniciar Sesión
+            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Iniciar Sesión"}
           </Button>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4">
