@@ -31,7 +31,11 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
         const response = await fetch(url);
         
         if (!response.ok) {
-          throw new Error(`YouTube API error: ${response.status}`);
+          // No lanzamos error para evitar la pantalla roja de Next.js
+          // Simplemente activamos el estado de error para mostrar el fallback amigable
+          setError(true);
+          setLoading(false);
+          return;
         }
 
         const data = await response.json();
@@ -42,7 +46,6 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
           setError(true);
         }
       } catch (err) {
-        console.error("Error al buscar video en YouTube:", err);
         setError(true);
       } finally {
         setLoading(false);
@@ -66,9 +69,9 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
     return (
       <div className="aspect-video w-full bg-muted/20 rounded-lg flex flex-col items-center justify-center text-muted-foreground p-6 text-center border-2 border-dashed border-primary/20">
         <VideoOff className="h-8 w-8 mb-3 opacity-30 text-primary" />
-        <p className="text-sm font-bold text-primary mb-1">Video no disponible automáticamente</p>
+        <p className="text-sm font-bold text-primary mb-1">Tutorial Externo Disponible</p>
         <p className="text-[10px] opacity-70 mb-4 px-4">
-          La búsqueda "{searchQuery}" no devolvió un resultado directo, pero puedes verlo en YouTube:
+          La recomendación "{searchQuery}" tiene contenido práctico esperándote:
         </p>
         <a 
           href={fallbackUrl}
@@ -76,7 +79,7 @@ export function YouTubePlayer({ searchQuery }: YouTubePlayerProps) {
           rel="noopener noreferrer"
           className="flex items-center gap-2 text-xs bg-red-600 text-white px-4 py-2 rounded-full hover:bg-red-700 transition-all shadow-md hover:scale-105"
         >
-          <Youtube className="h-3 w-3" /> Ver resultados en YouTube <ExternalLink className="h-2 w-2" />
+          <Youtube className="h-3 w-3" /> Buscar en YouTube <ExternalLink className="h-2 w-2" />
         </a>
       </div>
     );
